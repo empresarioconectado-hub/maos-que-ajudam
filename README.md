@@ -56,7 +56,7 @@ DB_USER=maos_app
 DB_PASSWORD=sua_senha_local
 DB_NAME=maos_que_ajudam
 PORT=3000
-CORS_ORIGINS=http://localhost:5173
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 # Opcional: somente para habilitar as rotas administrativas legadas.
 # AUTH_SECRET=$(openssl rand -hex 32)
 TRUST_PROXY=0
