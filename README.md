@@ -34,10 +34,20 @@ git clone https://github.com/empresarioconectado-hub/maos-que-ajudam.git
 cd maos-que-ajudam
 npm ci
 mariadb -u root -p < database/schema.sql
+mariadb -u root -p < database/seed.sql
 cp .env.example .env
 ```
 
-Edite `.env` com as credenciais locais do banco:
+Crie um usuário de aplicação no MariaDB/MySQL (ou utilize uma conta local já configurada) e conceda permissões apenas no banco do projeto. Exemplo para uma instalação local, substituindo a senha:
+
+```sql
+CREATE USER IF NOT EXISTS 'maos_app'@'127.0.0.1' IDENTIFIED BY 'senha_local_forte';
+GRANT SELECT, INSERT, UPDATE, DELETE ON maos_que_ajudam.* TO 'maos_app'@'127.0.0.1';
+FLUSH PRIVILEGES;
+```
+
+Edite `.env` com as credenciais locais do banco e use a mesma senha configurada para `maos_app`:
+
 
 ```dotenv
 DB_HOST=127.0.0.1
