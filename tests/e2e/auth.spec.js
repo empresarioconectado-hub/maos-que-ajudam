@@ -25,5 +25,6 @@ test("fluxo público ConectaDoa permite cadastrar e consultar doadores", async (
   await page.getByRole("link", { name: "Histórico" }).click();
   await expect(page.getByRole("heading", { name: "Histórico de doações" })).toBeVisible();
   await expect(page.getByText(nome)).toBeVisible();
-  await expect(page.getByText("Arroz 5 kg: 2 pacote")).toBeVisible();
+  const doacaoRegistrada = page.getByRole("article").filter({ hasText: nome });
+  await expect(doacaoRegistrada.getByText("Arroz 5 kg: 2 pacote")).toBeVisible();
 });
