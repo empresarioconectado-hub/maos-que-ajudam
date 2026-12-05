@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("fluxo público ConectaDoa permite cadastrar e consultar doadores", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: /ConectaDoa/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Doadores" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Doadores" }).first()).toBeVisible();
 
   const nome = `Doador E2E ${Date.now()}`;
   await page.getByLabel("Nome completo").fill(nome);
