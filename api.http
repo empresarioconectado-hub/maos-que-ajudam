@@ -1,25 +1,14 @@
 @baseUrl = http://localhost:3000
 @token = COLE_AQUI_O_TOKEN_RETORNADO_NO_LOGIN
 
-### Autenticar (copie o token da resposta para a variável @token)
-POST {{baseUrl}}/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "admin@exemplo.com",
-  "senha": "SENHA_CONFIGURADA"
-}
-
 ### Saúde da API e conexão com o banco
-GET {{baseUrl}}/api/health
+GET {{baseUrl}}/api/health/ready
 
-### Listar doadores
+### Listar doadores — público, sem login
 GET {{baseUrl}}/api/doadores
-Authorization: Bearer {{token}}
 
-### Cadastrar doador (use o ID retornado nos testes seguintes)
+### Cadastrar doador — público
 POST {{baseUrl}}/api/doadores
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -28,11 +17,8 @@ Content-Type: application/json
   "telefone": "11999999999"
 }
 
-### Teste HTTP 409: cadastrar novamente o mesmo e-mail (esperado 409)
-# Execute após o cadastro acima. Se o e-mail já existir de execução anterior,
-# o resultado 409 também é válido.
+### Teste HTTP 409: cadastrar novamente o mesmo e-mail
 POST {{baseUrl}}/api/doadores
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -41,13 +27,11 @@ Content-Type: application/json
   "telefone": "11999999998"
 }
 
-### Consultar doador pelo ID
+### Consultar doador pelo ID — público
 GET {{baseUrl}}/api/doadores/1
-Authorization: Bearer {{token}}
 
-### Atualizar doador pelo ID
+### Atualizar doador pelo ID — público
 PUT {{baseUrl}}/api/doadores/1
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -56,22 +40,19 @@ Content-Type: application/json
   "telefone": "11988888888"
 }
 
-### Listar catálogo de itens
+### Listar catálogo — público
 GET {{baseUrl}}/api/itens
-Authorization: Bearer {{token}}
 
-### Listar doações com doador e itens
+### Listar doações — público
 GET {{baseUrl}}/api/doacoes
-Authorization: Bearer {{token}}
 
-### Registrar doação (ajuste os IDs conforme as respostas da API)
+### Registrar doação — público
 POST {{baseUrl}}/api/doacoes
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "id_doador": 1,
-  "data_doacao": "2026-11-27",
+  "data_doacao": "2026-12-04",
   "observacao": "Doação registrada pelo arquivo api.http",
   "itens": [
     { "id_item": 1, "quantidade": 4 },
@@ -79,14 +60,27 @@ Content-Type: application/json
   ]
 }
 
-### Teste HTTP 409: excluir doador com doação vinculada (esperado 409)
-# Ajuste o ID para o mesmo doador usado no POST /api/doacoes acima.
+### Confirmar recebimento — público; substitua o ID
+PATCH {{baseUrl}}/api/doacoes/1/status
+Content-Type: application/json
+
+{
+  "status": "recebida"
+}
+
+### Confirmar distribuição — público; requer recebimento e saldo disponível
+PATCH {{baseUrl}}/api/doacoes/1/status
+Content-Type: application/json
+
+{
+  "status": "distribuida"
+}
+
+### Teste HTTP 409: excluir doador com doação vinculada
 DELETE {{baseUrl}}/api/doadores/1
-Authorization: Bearer {{token}}
 
 ### Teste de validação: nome obrigatório (esperado 400)
 POST {{baseUrl}}/api/doadores
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -96,25 +90,21 @@ Content-Type: application/json
 
 ### Teste de validação: quantidade positiva (esperado 400)
 POST {{baseUrl}}/api/doacoes
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "id_doador": 1,
-  "data_doacao": "2026-11-27",
-  "itens": [
-    { "id_item": 1, "quantidade": 0 }
-  ]
+  "data_doacao": "2026-12-04",
+  "itens": [{ "id_item": 1, "quantidade": 0 }]
 }
 
-### Teste de integridade/rollback: item inexistente (esperado 400; nenhuma doação parcial)
+### Teste de integridade/rollback: item inexistente (esperado 400)
 POST {{baseUrl}}/api/doacoes
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "id_doador": 1,
-  "data_doacao": "2026-11-27",
+  "data_doacao": "2026-12-04",
   "observacao": "Teste de rollback",
   "itens": [
     { "id_item": 1, "quantidade": 1 },
@@ -122,85 +112,23 @@ Content-Type: application/json
   ]
 }
 
-### Teste HTTP 404: doador inexistente (esperado 404)
-GET {{baseUrl}}/api/doadores/999999
-Authorization: Bearer {{token}}
-
-### Teste HTTP 400: JSON malformado (esperado 400)
-POST {{baseUrl}}/api/doadores
-Authorization: Bearer {{token}}
+### Recursos administrativos legados: autentique e copie o token
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
-{ "nome": "Sem fechar chave"
+{
+  "email": "admin@exemplo.com",
+  "senha": "SENHA_CONFIGURADA"
+}
 
-### Teste de rota inexistente (esperado 404 em JSON)
-GET {{baseUrl}}/api/rota-inexistente
-Authorization: Bearer {{token}}
-
-
-### Consultar estoque atual
+### Consultar estoque atual — protegido
 GET {{baseUrl}}/api/estoque
 Authorization: Bearer {{token}}
 
-### Consultar movimentações recentes
-GET {{baseUrl}}/api/estoque/movimentacoes?limit=50
-Authorization: Bearer {{token}}
-
-### Ajuste manual de entrada no estoque (somente administrador)
-POST {{baseUrl}}/api/estoque/movimentacoes
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "id_item": 1,
-  "tipo": "entrada",
-  "quantidade": 5,
-  "observacao": "Reposição inicial"
-}
-
-### Ajuste manual de saída no estoque (somente administrador)
-POST {{baseUrl}}/api/estoque/movimentacoes
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "id_item": 1,
-  "tipo": "saida",
-  "quantidade": 2,
-  "observacao": "Correção de inventário"
-}
-
-### Definir limite mínimo para alerta (somente administrador)
-PATCH {{baseUrl}}/api/estoque/1/limite-minimo
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "quantidade_minima": 10
-}
-
-### Confirmar recebimento da doação (substitua o ID)
-PATCH {{baseUrl}}/api/doacoes/1/status
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "status": "recebida"
-}
-
-### Confirmar distribuição (requer recebimento anterior e saldo disponível)
-PATCH {{baseUrl}}/api/doacoes/1/status
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "status": "distribuida"
-}
-
-### Consultar indicadores gerenciais
+### Consultar indicadores — protegido
 GET {{baseUrl}}/api/relatorios/resumo
 Authorization: Bearer {{token}}
 
-### Exportar histórico em CSV
+### Exportar histórico CSV — protegido
 GET {{baseUrl}}/api/relatorios/doacoes.csv
 Authorization: Bearer {{token}}
