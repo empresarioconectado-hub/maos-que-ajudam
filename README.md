@@ -57,6 +57,8 @@ DB_PASSWORD=sua_senha_local
 DB_NAME=maos_que_ajudam
 PORT=3000
 CORS_ORIGINS=http://localhost:5173
+# Opcional: somente para habilitar as rotas administrativas legadas.
+# AUTH_SECRET=$(openssl rand -hex 32)
 TRUST_PROXY=0
 ENABLE_HSTS=0
 ```
