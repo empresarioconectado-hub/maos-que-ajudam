@@ -55,7 +55,7 @@ export async function paginaNovaDoacao() {
     if (!selecionados.size) return lista.append(elemento("li", { className: "vazio", text: "Nenhum item adicionado." }));
     for (const item of selecionados.values()) {
       const li = elemento("li", {}, `${item.nome}: ${item.quantidade} ${item.unidade} `);
-      li.append(botao("Remover", () => { selecionados.delete(item.id_item); renderLista(); }, "link perigo"));
+      li.append(botao(`Remover ${item.nome}`, () => { selecionados.delete(item.id_item); renderLista(); }, "link perigo"));
       lista.append(li);
     }
   }
