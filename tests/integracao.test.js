@@ -50,6 +50,9 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   const semAutenticacao = await request("/api/doadores");
   assert.equal(semAutenticacao.status, 200);
   assert.ok(Array.isArray(semAutenticacao.body));
+  const catalogoPublico = await request("/api/itens");
+  assert.equal(catalogoPublico.status, 200);
+  assert.ok(Array.isArray(catalogoPublico.body));
 
   const cadastroPublico = await request("/api/doadores", {
     method: "POST",
@@ -58,6 +61,21 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   assert.equal(cadastroPublico.status, 201);
   const consultaPublica = await request(`/api/doadores/${cadastroPublico.body.id_doador}`);
   assert.equal(consultaPublica.status, 200);
+  const atualizacaoPublica = await request(`/api/doadores/${cadastroPublico.body.id_doador}`, {
+    method: "PUT",
+    body: JSON.stringify({ nome: "Doador público atualizado", email: `publico-atualizado-${Date.now()}@exemplo.test` }),
+  });
+  assert.equal(atualizacaoPublica.status, 200);
+  assert.equal(atualizacaoPublica.body.nome, "Doador público atualizado");
+  const doadorDescartavel = await request("/api/doadores", {
+    method: "POST",
+    body: JSON.stringify({ nome: "Doador descartável de teste" }),
+  });
+  assert.equal(doadorDescartavel.status, 201);
+  const exclusaoSemVinculos = await request(`/api/doadores/${doadorDescartavel.body.id_doador}`, { method: "DELETE" });
+  assert.equal(exclusaoSemVinculos.status, 204);
+  const consultaExcluido = await request(`/api/doadores/${doadorDescartavel.body.id_doador}`);
+  assert.equal(consultaExcluido.status, 404);
   const doacaoPublica = await request("/api/doacoes", {
     method: "POST",
     body: JSON.stringify({ id_doador: cadastroPublico.body.id_doador, data_doacao: new Date().toISOString().slice(0, 10), itens: [{ id_item: 1, quantidade: 1 }] }),
