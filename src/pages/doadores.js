@@ -6,11 +6,11 @@ export async function paginaDoadores() {
   pagina.append(elemento("div", { className: "cabecalho-secao" }, [
     elemento("div", {}, [elemento("h2", { text: "Doadores" }), elemento("p", { text: "Cadastre, consulte, atualize e remova doadores." })]),
   ]));
-  const retorno = elemento("div", { "aria-live": "polite" });
+  const retorno = elemento("div", { role: "status", "aria-live": "polite" });
   const form = elemento("form", { className: "formulario" });
   const nome = campo("Nome completo", "nome", { required: true, maxlength: 150, placeholder: "Nome do doador", autocomplete: "name" });
   const email = campo("E-mail", "email", { type: "email", maxlength: 100, placeholder: "email@exemplo.com", autocomplete: "email" });
-  const telefone = campo("Telefone", "telefone", { maxlength: 20, placeholder: "(11) 99999-9999", autocomplete: "tel" });
+  const telefone = campo("Telefone", "telefone", { type: "tel", maxlength: 20, placeholder: "(11) 99999-9999", autocomplete: "tel" });
   const salvar = botao("Cadastrar doador", null, "botao primario", "submit");
   const cancelar = botao("Cancelar edição", () => resetar(), "botao secundario");
   cancelar.hidden = true;
@@ -77,7 +77,10 @@ export async function paginaDoadores() {
     if (!form.reportValidity()) return;
     ocupada = true;
     salvar.disabled = true;
-    const dados = { nome: nome.input.value.trim(), email: email.input.value.trim(), telefone: telefone.input.value.trim() };
+    const dados = Object.fromEntries(new FormData(form));
+    dados.nome = String(dados.nome || "").trim();
+    dados.email = String(dados.email || "").trim();
+    dados.telefone = String(dados.telefone || "").trim();
     const estavaEditando = Boolean(editando);
     try {
       if (estavaEditando) await api.atualizarDoador(editando, dados);
@@ -92,7 +95,6 @@ export async function paginaDoadores() {
       salvar.disabled = false;
     }
   });
-  cancelar.addEventListener("click", resetar);
   await carregar();
   return pagina;
 }
