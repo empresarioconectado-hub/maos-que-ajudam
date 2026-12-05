@@ -300,8 +300,10 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   token = loginLogout.body.token;
   const logout = await request("/api/auth/logout", { method: "POST" });
   assert.equal(logout.status, 204);
-  const tokenRevogado = await request("/api/doadores");
-  assert.equal(tokenRevogado.status, 401);
+  const rotaPublicaAposLogout = await request("/api/doadores");
+  assert.equal(rotaPublicaAposLogout.status, 200);
+  const recursoProtegidoAposLogout = await request("/api/estoque");
+  assert.equal(recursoProtegidoAposLogout.status, 401);
 
   // Revogação global invalida sessões abertas em outros dispositivos.
   const loginDispositivoA = await request("/api/auth/login", {
