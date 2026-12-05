@@ -5,7 +5,7 @@
 body{margin:0;min-width:320px;min-height:100vh}
 button,input,select,textarea{font:inherit}
 button,a{ -webkit-tap-highlight-color:transparent}
-#app{max-width:1120px;margin:0 auto;padding:24px 22px 12px}
+#app-shell{max-width:1120px;margin:0 auto;padding:24px 22px 12px}
 .topo{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0 24px;border-bottom:1px solid #dce6df}
 .marca{display:flex;align-items:center;gap:13px;color:inherit;text-decoration:none}
 .simbolo{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#0f7b4f;color:white;font-size:30px}
@@ -15,7 +15,7 @@ button,a{ -webkit-tap-highlight-color:transparent}
 .abas{display:flex;gap:8px;flex-wrap:wrap;padding:20px 0}
 .aba{display:inline-flex;padding:10px 16px;border:1px solid transparent;border-radius:10px;color:#506158;text-decoration:none;font-weight:600}
 .aba:hover,.aba[aria-current=page]{background:#e2eee7;color:#0f7049;border-color:#c9dfd1}
-main{min-height:55vh}
+#app{min-height:55vh}
 h1,h2,h3{font-family:Manrope,sans-serif;letter-spacing:-.35px}
 h1{font-size:28px}
 h2{margin:0 0 6px;font-size:24px}
@@ -60,5 +60,5 @@ tr:last-child td{border-bottom:0}
 .ponto.online{background:#2b9a63}
 .ponto.offline{background:#c34b4b}
 footer{padding:24px 0 40px;color:#7a8980;font-size:12px;text-align:center}
-@media(max-width:720px){#app{padding:16px 14px 8px}.assinatura{display:none}.formulario{grid-template-columns:1fr;padding:16px}.cabecalho-secao{align-items:flex-start;flex-direction:column}.campo-largo{grid-template-columns:1fr}.doacao{flex-direction:column;gap:8px}.abas{gap:4px}.aba{padding:9px 11px}.rodape-status{right:10px;bottom:10px}}
+@media(max-width:720px){#app-shell{padding:16px 14px 8px}.assinatura{display:none}.formulario{grid-template-columns:1fr;padding:16px}.cabecalho-secao{align-items:flex-start;flex-direction:column}.campo-largo{grid-template-columns:1fr}.doacao{flex-direction:column;gap:8px}.abas{gap:4px}.aba{padding:9px 11px}.rodape-status{right:10px;bottom:10px}}
 @media(prefers-reduced-motion:no-preference){.botao,.aba{transition:background .15s ease,border-color .15s ease}}
