@@ -109,7 +109,8 @@ export async function paginaDoacoes() {
     conteudo.replaceChildren(elemento("p", { className: "carregando", text: "Carregando doações..." }));
     try {
       const doacoes = await api.listarDoacoes();
-      resumo.replaceChildren(elemento("strong", { text: `Total de doações: ${doacoes.length}` }));
+      const totais = doacoes.reduce((acc, doacao) => { acc[doacao.status] = (acc[doacao.status] || 0) + 1; return acc; }, {});
+      resumo.replaceChildren(elemento("strong", { text: `Total: ${doacoes.length} · Registradas: ${totais.registrada || 0} · Recebidas: ${totais.recebida || 0} · Distribuídas: ${totais.distribuida || 0} · Canceladas: ${totais.cancelada || 0}` }));
       if (!doacoes.length) return conteudo.replaceChildren(estadoVazio("Nenhuma doação registrada."));
       const lista = elemento("div", { className: "historico" });
       for (const d of doacoes) {
