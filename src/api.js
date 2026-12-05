@@ -42,3 +42,13 @@ export const api = {
   criarDoacao: dados => requisicao("/doacoes", json("POST", dados)),
   atualizarStatusDoacao: (id, status) => requisicao(`/doacoes/${id}/status`, json("PATCH", { status })),
 };
+
+// Exportações nomeadas para consumo explícito e testes isolados.
+export const verificarSaude = () => api.saude();
+export const listarDoadores = () => api.listarDoadores();
+export const criarDoador = dados => api.criarDoador(dados);
+export const atualizarDoador = (id, dados) => api.atualizarDoador(id, dados);
+export const excluirDoador = id => api.excluirDoador(id);
+export const listarItens = () => api.listarItens();
+export const listarDoacoes = () => api.listarDoacoes();
+export const registrarDoacao = dados => api.criarDoacao(dados);
