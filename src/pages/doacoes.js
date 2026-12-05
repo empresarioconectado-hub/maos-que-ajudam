@@ -116,7 +116,7 @@ export async function paginaDoacoes() {
       for (const d of doacoes) {
         const card = elemento("article", { className: "doacao" });
         const info = elemento("div", {}, [
-          elemento("strong", { text: `Doação #${d.id_doacao}` }),
+          elemento("h3", { text: `Doação #${d.id_doacao}` }),
           elemento("p", {}, [elemento("time", { datetime: String(d.data_doacao).slice(0, 10), text: formatarData(d.data_doacao) }), ` · ${d.doador?.nome || "Doador"} · ${d.status}`]),
         ]);
         if (d.observacao) info.append(elemento("p", { text: d.observacao }));
