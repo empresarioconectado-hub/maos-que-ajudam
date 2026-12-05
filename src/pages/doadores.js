@@ -31,6 +31,7 @@ export async function paginaDoadores() {
     try {
       const doadores = await api.listarDoadores();
       const table = elemento("table");
+      table.append(elemento("caption", { className: "visually-hidden", text: "Lista de doadores cadastrados" }));
       const head = elemento("thead");
       const row = elemento("tr");
       for (const titulo of ["ID", "Nome", "E-mail", "Telefone", "Cadastro", "Ações"]) row.append(elemento("th", { scope: "col", text: titulo }));
