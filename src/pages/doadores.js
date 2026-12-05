@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { elemento, campo, botao, mensagem, estadoVazio, formatarData } from "../ui.js";
+import { elemento, campo, botao, mensagem, formatarData } from "../ui.js";
 
 export async function paginaDoadores() {
   const pagina = elemento("section", { className: "painel" });
