@@ -10,7 +10,17 @@ export async function paginaNovaDoacao() {
   const doador = selectCampo("Doador", "id_doador", doadores.map(d => ({ value: d.id_doador, label: d.nome })));
   const data = campo("Data da doação", "data_doacao", { type: "date", required: true, value: dataLocal() });
   const observacao = campo("Observação (opcional)", "observacao", { maxlength: 255, multiline: true, placeholder: "Informações adicionais" });
-  const selecao = selectCampo("Item do catálogo", "item", itens.map(i => ({ value: i.id_item, label: `${i.nome} — ${i.categoria} (${i.unidade})` })));
+  const categorias = Array.from(new Set(itens.map(i => i.categoria))).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const categoria = selectCampo("Categoria", "categoria", categorias.map(nome => ({ value: nome, label: nome })));
+  const selecao = selectCampo("Item do catálogo", "item", []);
+  function atualizarOpcoesItem() {
+    const categoriaEscolhida = categoria.input.value;
+    const disponiveis = itens.filter(i => !categoriaEscolhida || i.categoria === categoriaEscolhida);
+    selecao.input.replaceChildren(elemento("option", { value: "", text: "Selecione..." }));
+    for (const item of disponiveis) selecao.input.append(elemento("option", { value: item.id_item, text: `${item.nome} (${item.unidade})` }));
+  }
+  categoria.input.addEventListener("change", atualizarOpcoesItem);
+  atualizarOpcoesItem();
   const quantidade = campo("Quantidade", "quantidade", { type: "number", required: true, value: "1" });
   quantidade.input.min = "1";
   quantidade.input.step = "1";
@@ -38,7 +48,7 @@ export async function paginaNovaDoacao() {
   }
   const enviar = botao("Registrar doação", null, "botao primario", "submit");
   form.append(doador.label, data.label, observacao.label,
-    elemento("div", { className: "campo-largo" }, [selecao.label, quantidade.label, adicionar, lista]),
+    elemento("div", { className: "campo-largo" }, [categoria.label, selecao.label, quantidade.label, adicionar, lista]),
     elemento("div", { className: "acoes" }, enviar));
   pagina.append(retorno, form);
   let ocupada = false;
