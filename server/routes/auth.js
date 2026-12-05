@@ -8,6 +8,9 @@ const router = Router();
 const MAX_TENTATIVAS_LOGIN = 10;
 
 async function reservarTentativaLogin(req, res, next) {
+  if (typeof process.env.AUTH_SECRET !== "string" || Buffer.byteLength(process.env.AUTH_SECRET) < 32) {
+    return res.status(503).json({ erro: "Autenticação administrativa não configurada neste ambiente", requestId: req.requestId });
+  }
   const endereco = req.ip || req.socket.remoteAddress || "desconhecido";
   const chave = createHmac("sha256", process.env.AUTH_SECRET).update(endereco).digest("hex");
 
