@@ -48,7 +48,18 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   };
 
   const semAutenticacao = await request("/api/doadores");
-  assert.equal(semAutenticacao.status, 401);
+  assert.equal(semAutenticacao.status, 200);
+  assert.ok(Array.isArray(semAutenticacao.body));
+
+  const cadastroPublico = await request("/api/doadores", {
+    method: "POST",
+    body: JSON.stringify({ nome: "Doador público de teste", email: `publico-${Date.now()}@exemplo.test` }),
+  });
+  assert.equal(cadastroPublico.status, 201);
+  const consultaPublica = await request(`/api/doadores/${cadastroPublico.body.id_doador}`);
+  assert.equal(consultaPublica.status, 200);
+  const exclusaoPublica = await request(`/api/doadores/${cadastroPublico.body.id_doador}`, { method: "DELETE" });
+  assert.equal(exclusaoPublica.status, 204);
 
   const loginInvalido = await request("/api/auth/login", {
     method: "POST",
