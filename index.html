@@ -8,8 +8,25 @@
     <title>ConectaDoa — Mãos que Ajudam</title>
   </head>
   <body>
-    <div id="app"></div>
-    <div class="rodape-status"><span id="status-api" class="status-api" role="status" aria-live="polite">Verificando API...</span></div>
+    <div id="app-shell">
+      <header class="topo">
+        <a class="marca" href="#/doadores" aria-label="ConectaDoa — início">
+          <span class="simbolo" aria-hidden="true">♡</span>
+          <span><strong>ConectaDoa</strong><small>Projeto Mãos que Ajudam</small></span>
+        </a>
+        <p class="assinatura">Gestão simples de doações</p>
+      </header>
+      <nav id="nav-principal" class="abas" aria-label="Navegação principal">
+        <a class="aba" href="#/doadores">Doadores</a>
+        <a class="aba" href="#/doacoes/nova">Nova doação</a>
+        <a class="aba" href="#/doacoes">Histórico</a>
+      </nav>
+      <main id="app" tabindex="-1"></main>
+      <footer>ConectaDoa · Projeto Integrador Extensionista II — Mãos que Ajudam</footer>
+    </div>
+    <div class="rodape-status">
+      <span id="status-api" class="status-api" role="status" aria-live="polite">Verificando API...</span>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
