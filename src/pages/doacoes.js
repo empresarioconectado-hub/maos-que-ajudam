@@ -4,22 +4,35 @@ import { elemento, campo, selectCampo, botao, mensagem, estadoVazio, dataLocal, 
 export async function paginaNovaDoacao() {
   const pagina = elemento("section", { className: "painel" });
   pagina.append(elemento("h2", { text: "Registrar nova doação" }), elemento("p", { text: "Selecione o doador e adicione um ou mais itens." }));
-  const retorno = elemento("div", { "aria-live": "polite" });
+  const retorno = elemento("div", { role: "status", "aria-live": "polite" });
   const form = elemento("form", { className: "formulario" });
   const [doadores, itens] = await Promise.all([api.listarDoadores(), api.listarItens()]);
+  if (!doadores.length) {
+    pagina.append(mensagem("Cadastre pelo menos um doador antes de registrar uma doação.", "erro"));
+    return pagina;
+  }
+  if (!itens.length) {
+    pagina.append(mensagem("O catálogo está vazio. Cadastre itens antes de registrar uma doação.", "erro"));
+    return pagina;
+  }
   const doador = selectCampo("Doador", "id_doador", doadores.map(d => ({ value: d.id_doador, label: d.nome })));
   const data = campo("Data da doação", "data_doacao", { type: "date", required: true, value: dataLocal() });
   const observacao = campo("Observação (opcional)", "observacao", { maxlength: 255, multiline: true, placeholder: "Informações adicionais" });
-  const categorias = Array.from(new Set(itens.map(i => i.categoria))).sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const categoria = selectCampo("Categoria", "categoria", categorias.map(nome => ({ value: nome, label: nome })));
   const selecao = selectCampo("Item do catálogo", "item", []);
-  function atualizarOpcoesItem() {
-    const categoriaEscolhida = categoria.input.value;
-    const disponiveis = itens.filter(i => !categoriaEscolhida || i.categoria === categoriaEscolhida);
-    selecao.input.replaceChildren(elemento("option", { value: "", text: "Selecione..." }));
-    for (const item of disponiveis) selecao.input.append(elemento("option", { value: item.id_item, text: `${item.nome} (${item.unidade})` }));
+  const itensPorCategoria = new Map();
+  for (const item of itens) {
+    const nomeCategoria = item.categoria || "Outros";
+    if (!itensPorCategoria.has(nomeCategoria)) itensPorCategoria.set(nomeCategoria, []);
+    itensPorCategoria.get(nomeCategoria).push(item);
   }
-  categoria.input.addEventListener("change", atualizarOpcoesItem);
+  function atualizarOpcoesItem() {
+    selecao.input.replaceChildren(elemento("option", { value: "", text: "Selecione..." }));
+    for (const [nomeCategoria, itensCategoria] of [...itensPorCategoria.entries()].sort(([a], [b]) => a.localeCompare(b, "pt-BR"))) {
+      const grupo = elemento("optgroup", { label: nomeCategoria });
+      for (const item of itensCategoria) grupo.append(elemento("option", { value: item.id_item, text: `${item.nome} (${item.unidade})` }));
+      selecao.input.append(grupo);
+    }
+  }
   atualizarOpcoesItem();
   const quantidade = campo("Quantidade", "quantidade", { type: "number", required: true, value: "1" });
   quantidade.input.min = "1";
@@ -48,7 +61,7 @@ export async function paginaNovaDoacao() {
   }
   const enviar = botao("Registrar doação", null, "botao primario", "submit");
   form.append(doador.label, data.label, observacao.label,
-    elemento("div", { className: "campo-largo" }, [categoria.label, selecao.label, quantidade.label, adicionar, lista]),
+    elemento("div", { className: "campo-largo" }, [selecao.label, quantidade.label, adicionar, lista]),
     elemento("div", { className: "acoes" }, enviar));
   pagina.append(retorno, form);
   let ocupada = false;
@@ -88,19 +101,22 @@ export async function paginaNovaDoacao() {
 export async function paginaDoacoes() {
   const pagina = elemento("section", { className: "painel" });
   pagina.append(elemento("h2", { text: "Histórico de doações" }), elemento("p", { text: "Consulte os registros e acompanhe o recebimento e a distribuição." }));
+  const resumo = elemento("div", { className: "resumo-doacoes", role: "status", "aria-live": "polite" });
   const conteudo = elemento("div");
+  pagina.append(resumo);
   pagina.append(conteudo);
   async function carregar() {
     conteudo.replaceChildren(elemento("p", { className: "carregando", text: "Carregando doações..." }));
     try {
       const doacoes = await api.listarDoacoes();
+      resumo.replaceChildren(elemento("strong", { text: `Total de doações: ${doacoes.length}` }));
       if (!doacoes.length) return conteudo.replaceChildren(estadoVazio("Nenhuma doação registrada."));
       const lista = elemento("div", { className: "historico" });
       for (const d of doacoes) {
         const card = elemento("article", { className: "doacao" });
         const info = elemento("div", {}, [
           elemento("strong", { text: `Doação #${d.id_doacao}` }),
-          elemento("p", { text: `${formatarData(d.data_doacao)} · ${d.doador?.nome || "Doador"} · ${d.status}` }),
+          elemento("p", {}, [elemento("time", { datetime: String(d.data_doacao).slice(0, 10), text: formatarData(d.data_doacao) }), ` · ${d.doador?.nome || "Doador"} · ${d.status}`]),
         ]);
         if (d.observacao) info.append(elemento("p", { text: d.observacao }));
         const itens = elemento("ul");
