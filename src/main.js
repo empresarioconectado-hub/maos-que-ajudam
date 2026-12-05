@@ -1,5 +1,5 @@
 import "./style.css";
-import { api } from "./api.js";
+import { verificarSaude } from "./api.js";
 import { elemento, botao, mensagem } from "./ui.js";
 import { paginaDoadores } from "./pages/doadores.js";
 import { paginaNovaDoacao, paginaDoacoes } from "./pages/doacoes.js";
@@ -20,7 +20,7 @@ const layout = {
 
 async function verificarApi() {
   try {
-    await api.saude();
+    await verificarSaude();
     statusApi.replaceChildren(elemento("span", { className: "ponto online", "aria-hidden": "true" }), " API conectada");
     statusApi.className = "status-api online";
   } catch {
@@ -59,3 +59,6 @@ async function navegar() {
 window.addEventListener("hashchange", navegar);
 void verificarApi();
 void navegar();
+window.addEventListener("focus", () => { void verificarApi(); });
+window.addEventListener("online", () => { void verificarApi(); });
+window.addEventListener("offline", () => { void verificarApi(); });
