@@ -318,12 +318,14 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   const logoutGlobal = await request("/api/auth/logout-all", { method: "POST" });
   assert.equal(logoutGlobal.status, 204);
   token = loginDispositivoB.body.token;
-  const outraSessaoRevogada = await request("/api/doadores");
+  const rotaPublicaAposLogoutGlobal = await request("/api/doadores");
+  assert.equal(rotaPublicaAposLogoutGlobal.status, 200);
+  const outraSessaoRevogada = await request("/api/estoque");
   assert.equal(outraSessaoRevogada.status, 401);
 
   await pool.execute("UPDATE usuario SET ativo = 0 WHERE email = ?", [emailOperador]);
   token = tokenOperador;
-  const acessoContaInativa = await request("/api/doadores");
+  const acessoContaInativa = await request("/api/estoque");
   assert.equal(acessoContaInativa.status, 401);
 
   for (let tentativa = 0; tentativa < 10; tentativa += 1) {
