@@ -78,11 +78,12 @@ export async function paginaDoadores() {
     ocupada = true;
     salvar.disabled = true;
     const dados = { nome: nome.input.value.trim(), email: email.input.value.trim(), telefone: telefone.input.value.trim() };
+    const estavaEditando = Boolean(editando);
     try {
-      if (editando) await api.atualizarDoador(editando, dados);
+      if (estavaEditando) await api.atualizarDoador(editando, dados);
       else await api.criarDoador(dados);
       resetar();
-      retorno.replaceChildren(mensagem(editando ? "Doador atualizado." : "Doador cadastrado."));
+      retorno.replaceChildren(mensagem(estavaEditando ? "Doador atualizado." : "Doador cadastrado."));
       await carregar();
     } catch (erro) {
       retorno.replaceChildren(mensagem(erro.status === 409 ? "Já existe um cadastro com esse e-mail." : erro.message, "erro"));
