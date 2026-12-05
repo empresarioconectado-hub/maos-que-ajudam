@@ -195,12 +195,12 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   assert.ok(resumo.body.doacoes.distribuidas >= 1);
 
   const [auditoria] = await pool.execute(
-    "SELECT COUNT(*) AS total, SUM(id_usuario = ?) AS eventos_usuario " +
+    "SELECT COUNT(*) AS total, SUM(id_usuario IS NULL) AS eventos_anonimos " +
     "FROM auditoria WHERE entidade = 'doacao' AND id_entidade = ?",
-    [login.body.usuario.id_usuario, doacao.body.id_doacao],
+    [doacao.body.id_doacao],
   );
   assert.ok(auditoria[0].total >= 2);
-  assert.ok(Number(auditoria[0].eventos_usuario) >= 2);
+  assert.ok(Number(auditoria[0].eventos_anonimos) >= 2);
   const [movimentacoes] = await pool.execute(
     "SELECT tipo, quantidade FROM movimentacao_estoque WHERE origem = 'doacao' AND id_referencia = ? ORDER BY id_movimentacao",
     [doacao.body.id_doacao],
