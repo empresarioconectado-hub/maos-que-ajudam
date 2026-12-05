@@ -48,7 +48,32 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   };
 
   const semAutenticacao = await request("/api/doadores");
-  assert.equal(semAutenticacao.status, 401);
+  assert.equal(semAutenticacao.status, 200);
+  assert.ok(Array.isArray(semAutenticacao.body));
+
+  const cadastroPublico = await request("/api/doadores", {
+    method: "POST",
+    body: JSON.stringify({ nome: "Doador público de teste", email: `publico-${Date.now()}@exemplo.test` }),
+  });
+  assert.equal(cadastroPublico.status, 201);
+  const consultaPublica = await request(`/api/doadores/${cadastroPublico.body.id_doador}`);
+  assert.equal(consultaPublica.status, 200);
+  const doacaoPublica = await request("/api/doacoes", {
+    method: "POST",
+    body: JSON.stringify({ id_doador: cadastroPublico.body.id_doador, data_doacao: new Date().toISOString().slice(0, 10), itens: [{ id_item: 1, quantidade: 1 }] }),
+  });
+  assert.equal(doacaoPublica.status, 201);
+  const recebimentoPublico = await request(`/api/doacoes/${doacaoPublica.body.id_doacao}/status`, {
+    method: "PATCH", body: JSON.stringify({ status: "recebida" }),
+  });
+  assert.equal(recebimentoPublico.status, 200);
+  const [auditoriaPublica] = await pool.execute(
+    "SELECT COUNT(*) AS total FROM auditoria WHERE entidade = 'doacao' AND id_entidade = ? AND id_usuario IS NULL",
+    [doacaoPublica.body.id_doacao],
+  );
+  assert.ok(auditoriaPublica[0].total >= 2);
+  const exclusaoPublica = await request(`/api/doadores/${cadastroPublico.body.id_doador}`, { method: "DELETE" });
+  assert.equal(exclusaoPublica.status, 409);
 
   const loginInvalido = await request("/api/auth/login", {
     method: "POST",
@@ -96,9 +121,6 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   });
   assert.equal(cadastro.status, 201);
   const idDoador = cadastro.body.id_doador;
-  const excluirComoOperador = await request(`/api/doadores/${idDoador}`, { method: "DELETE" });
-  assert.equal(excluirComoOperador.status, 403);
-
   const duplicado = await request("/api/doadores", {
     method: "POST",
     body: JSON.stringify({ nome: "Duplicado", email }),
@@ -173,12 +195,12 @@ test("API integra cadastro, recebimento, estoque, distribuição e auditoria", a
   assert.ok(resumo.body.doacoes.distribuidas >= 1);
 
   const [auditoria] = await pool.execute(
-    "SELECT COUNT(*) AS total, SUM(id_usuario = ?) AS eventos_usuario " +
+    "SELECT COUNT(*) AS total, SUM(id_usuario IS NULL) AS eventos_anonimos " +
     "FROM auditoria WHERE entidade = 'doacao' AND id_entidade = ?",
-    [login.body.usuario.id_usuario, doacao.body.id_doacao],
+    [doacao.body.id_doacao],
   );
   assert.ok(auditoria[0].total >= 2);
-  assert.ok(Number(auditoria[0].eventos_usuario) >= 2);
+  assert.ok(Number(auditoria[0].eventos_anonimos) >= 2);
   const [movimentacoes] = await pool.execute(
     "SELECT tipo, quantidade FROM movimentacao_estoque WHERE origem = 'doacao' AND id_referencia = ? ORDER BY id_movimentacao",
     [doacao.body.id_doacao],
