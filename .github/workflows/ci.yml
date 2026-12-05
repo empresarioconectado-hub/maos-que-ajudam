@@ -72,12 +72,6 @@ jobs:
           bash -n scripts/backup-db.sh scripts/restore-db.sh
       - name: Executar testes unitários e de integração
         run: npm test
-      - name: Criar conta administrativa isolada para E2E
-        env:
-          ADMIN_NAME: Administrador E2E
-          ADMIN_EMAIL: e2e-admin@exemplo.test
-          ADMIN_PASSWORD: Senha-E2E-forte-2026!
-        run: npm run admin:create
       - name: Executar testes E2E no Chromium
         run: npx playwright test
       - name: Gerar build do frontend
