@@ -6,7 +6,7 @@ async function requisicao(caminho, opcoes = {}) {
     resposta = await fetch(BASE + caminho, {
       ...opcoes,
       headers: {
-        ...(opcoes.body ? { "Content-Type": "application/json" } : {}),
+        "Content-Type": "application/json",
         Accept: "application/json",
         ...opcoes.headers,
       },
