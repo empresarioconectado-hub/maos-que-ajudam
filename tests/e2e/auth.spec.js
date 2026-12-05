@@ -1,27 +1,19 @@
 import { test, expect } from "@playwright/test";
 
-test("administrador entra, visualiza o painel e encerra a sessão no servidor", async ({ page }) => {
+test("fluxo público ConectaDoa permite cadastrar e consultar doadores", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Acesse sua conta" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /ConectaDoa/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Doadores" })).toBeVisible();
 
-  await page.getByLabel("E-mail").fill("e2e-admin@exemplo.test");
-  await page.getByLabel("Senha").fill("Senha-E2E-forte-2026!");
-  await page.getByRole("button", { name: "Entrar" }).click();
+  const nome = `Doador E2E ${Date.now()}`;
+  await page.getByLabel("Nome completo").fill(nome);
+  await page.getByLabel("E-mail").fill(`e2e-${Date.now()}@exemplo.test`);
+  await page.getByRole("button", { name: "Cadastrar doador" }).click();
 
-  await expect(page.getByRole("heading", { name: "Visão geral" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sair" })).toBeVisible();
-
-  const token = await page.evaluate(() => sessionStorage.getItem("maos_token"));
-  expect(token).toBeTruthy();
-
-  await page.getByRole("button", { name: "Sair" }).click();
-  await expect(page.getByRole("heading", { name: "Acesse sua conta" })).toBeVisible();
-
-  const resposta = await page.evaluate(async tokenAntigo => {
-    const response = await fetch("/api/auth/me", {
-      headers: { Authorization: `Bearer ${tokenAntigo}` },
-    });
-    return response.status;
-  }, token);
-  expect(resposta).toBe(401);
+  await expect(page.getByText(nome)).toBeVisible();
+  await page.getByRole("link", { name: "Nova doação" }).click();
+  await expect(page.getByRole("heading", { name: "Registrar nova doação" })).toBeVisible();
+  await expect(page.getByLabel("Doador")).toBeVisible();
+  await page.getByRole("link", { name: "Histórico" }).click();
+  await expect(page.getByRole("heading", { name: "Histórico de doações" })).toBeVisible();
 });
