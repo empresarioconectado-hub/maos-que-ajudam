@@ -13,24 +13,10 @@ const rotas = {
 };
 let carregamento = 0;
 
-function shell() {
-  const cabecalho = elemento("header", { className: "topo" }, [
-    elemento("a", { className: "marca", href: "#/doadores", "aria-label": "ConectaDoa — início" }, [
-      elemento("span", { className: "simbolo", "aria-hidden": "true", text: "♡" }),
-      elemento("span", {}, [elemento("strong", { text: "ConectaDoa" }), elemento("small", { text: "Projeto Mãos que Ajudam" })]),
-    ]),
-    elemento("p", { className: "assinatura", text: "Gestão simples de doações" }),
-  ]);
-  const nav = elemento("nav", { className: "abas", "aria-label": "Navegação principal" });
-  for (const [href, rotulo] of [["#/doadores", "Doadores"], ["#/doacoes/nova", "Nova doação"], ["#/doacoes", "Histórico"]]) {
-    nav.append(elemento("a", { href, className: "aba", text: rotulo }));
-  }
-  const main = elemento("main", { id: "conteudo-principal", tabindex: "-1" });
-  const footer = elemento("footer", { text: "ConectaDoa · Projeto Integrador Extensionista II — Mãos que Ajudam" });
-  app.replaceChildren(cabecalho, nav, main, footer);
-  return { nav, main };
-}
-const layout = shell();
+const layout = {
+  nav: document.querySelector("#nav-principal"),
+  main: app,
+};
 
 async function verificarApi() {
   try {
