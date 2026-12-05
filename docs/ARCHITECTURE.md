@@ -2,61 +2,39 @@
 
 ## Visão geral
 
-O Mãos que Ajudam é uma aplicação web composta por frontend JavaScript, API REST em Node.js/Express e persistência MariaDB/MySQL.
+ConectaDoa é a interface acadêmica do projeto Mãos que Ajudam. A aplicação é composta por frontend JavaScript modular, API REST Express e persistência MariaDB/MySQL.
 
 ```text
-Navegador → Vite / Frontend → API Express → Pool mysql2 → MariaDB
-                                      ├── Autenticação e sessões
-                                      ├── Regras de negócio
-                                      └── Auditoria
+Navegador → Vite / SPA → API Express → Pool mysql2 → MariaDB
+                    ├── Doadores (CRUD público)
+                    ├── Catálogo de itens (consulta pública)
+                    └── Doações (registro e ciclo de status público)
 ```
 
-## Responsabilidades
+## Frontend
 
-- `src/`: interface e interação com a API.
-- `server/routes/`: endpoints organizados por recurso.
-- `server/validacao.js`: validação e normalização de dados de entrada.
-- `server/paginacao.js`: validação de parâmetros e metadados de paginação.
-- `server/db.js`: pool de conexões com o banco.
-- `server/auth.js`: derivação e verificação de senhas, assinatura de tokens, validação de sessões e autorização por perfil.
-- `server/routes/auth.js`: login, consulta da conta, logout e revogação de todas as sessões.
-- `scripts/criar-usuario.js`: provisionamento inicial de contas.
-- `scripts/backup-db.sh` e `scripts/restore-db.sh`: cópia de segurança e restauração assistidas.
-- `database/`: schema, carga de demonstração e migrações versionadas.
-- `tests/`: testes unitários e de integração HTTP com MariaDB.
-- `.github/workflows/ci.yml`: instalação limpa, banco efêmero, migrações, testes e build.
+- `src/ui.js`: criação segura de elementos DOM com `textContent`, campos, botões, mensagens e formatação.
+- `src/api.js`: único módulo responsável pelas chamadas HTTP, tratamento de erros, resposta 204 e falhas de rede.
+- `src/main.js`: shell, roteamento SPA por hash e verificação de saúde da API.
+- `src/pages/doadores.js`: CRUD de doadores, validação nativa, confirmação e tratamento de conflito HTTP 409.
+- `src/pages/doacoes.js`: registro de doação com seleção por categoria, múltiplos itens e histórico.
 
-## Autenticação e ciclo de sessão
+Os dados recebidos da API são inseridos no DOM como texto, sem interpolação de conteúdo de usuário em `innerHTML`.
 
-O login verifica hash scrypt e emite token HMAC-SHA-256 com validade de oito horas e identificador UUID de sessão. A sessão é persistida em `sessao_usuario`. O middleware valida assinatura, expiração, estado da conta, validade e revogação da sessão a cada requisição protegida. Assim, logout e revogação global têm efeito imediato.
+## API e modo sem login
 
-## Segurança de transporte e origem
+As rotas `/api/doadores`, `/api/itens` e `/api/doacoes` são públicas para cumprir o escopo do MVP acadêmico sem autenticação. O frontend não armazena tokens nem apresenta tela de login.
 
-A API aplica cabeçalhos defensivos e CORS por allowlist via `CORS_ORIGINS`. `TRUST_PROXY` e `ENABLE_HSTS` são opções explícitas de implantação. A API não termina TLS; HTTPS, CSP da aplicação frontend e redirecionamento são responsabilidade do proxy/hospedagem.
+As rotas legadas `/api/auth`, `/api/estoque` e `/api/relatorios` continuam separadas e protegidas. As transições de doação atualizam o estoque na mesma transação, conforme as regras já existentes. Como o fluxo público não possui identidade de usuário, a auditoria registra `id_usuario = NULL`, preservando o histórico do evento e a estrutura relacional.
 
-## Disponibilidade
+## Banco e integridade
 
-- `/api/health/live`: indica que o processo HTTP está ativo.
-- `/api/health/ready`: confirma que o banco responde.
-- `/api/health`: mantém a resposta de saúde utilizada anteriormente.
+O núcleo acadêmico utiliza as tabelas `doador`, `categoria`, `item`, `doacao` e `doacao_item`. As extensões operacionais de estoque, movimentação, auditoria, contas e sessões foram mantidas. Não é necessário recriar nem remover tabelas para habilitar o fluxo sem login.
 
-## Requisições e erros
+A exclusão de doador continua sujeita às chaves estrangeiras: doadores com doações vinculadas não podem ser excluídos e a API retorna HTTP 409. O registro de uma doação e de seus itens, assim como as transições de estoque, são transacionais.
 
-Cada requisição recebe UUID no cabeçalho `X-Request-Id`. Erros incluem o identificador para correlação com logs. O encerramento por SIGINT/SIGTERM fecha o servidor HTTP e encerra o pool de conexões.
+## Segurança e limitação de uso
 
-## Banco e migrações
+O modo sem autenticação foi escolhido para a demonstração acadêmica local. Ele não é adequado para uma implantação pública na internet: qualquer pessoa que alcance a API pode cadastrar, editar ou excluir doadores sem vínculos, registrar doações e alterar seus status. Antes de disponibilizar o sistema publicamente, implemente autenticação, autorização, limitação de requisições, controles de privacidade e política de retenção de dados.
 
-O modelo acadêmico central é formado por `doador`, `categoria`, `item`, `doacao` e `doacao_item`. As extensões operacionais incluem estoque, movimentações, auditoria, contas e sessões. O schema é idempotente para instalação nova; as migrações numeradas atualizam bancos existentes. O CI reaplica schema, migrações e seed para validar reexecução.
-
-## Fluxo transacional de doação
-
-1. A API valida os dados recebidos.
-2. Abre uma transação no banco.
-3. Insere a doação e seus itens.
-4. Ao receber/distribuir, atualiza o saldo, registra movimentação e auditoria na mesma transação.
-5. Confirma a transação se todas as operações forem concluídas.
-6. Reverte a transação se ocorrer falha.
-
-## Limitações arquiteturais
-
-O limitador de login é compartilhado pelo MariaDB entre instâncias; não há MFA nem recuperação de senha, e o frontend ainda mantém token em `sessionStorage`. A implantação HTTPS, CSP do frontend, monitoramento, armazenamento externo de backups, a cobertura E2E dos fluxos críticos, DAST/pentest e governança LGPD exigem trabalho adicional antes de produção. O CI já executa um cenário E2E inicial em Chromium para login, painel e logout revogável.
+CORS por allowlist, cabeçalhos defensivos, limite de corpo JSON e identificador de requisição permanecem ativos. Esses controles não substituem autenticação nem autorização.
