@@ -33,7 +33,7 @@ app.use((req, res, next) => {
   });
   if (process.env.ENABLE_HSTS === "1" && req.secure) res.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   const origem = req.get("Origin");
-  if (origem) {
+  if (origem && origensPermitidas.size > 0) {
     res.vary("Origin");
     if (!origensPermitidas.has(origem)) return res.status(403).json({ erro: "Origem não autorizada", requestId: req.requestId });
     res.set("Access-Control-Allow-Origin", origem);
