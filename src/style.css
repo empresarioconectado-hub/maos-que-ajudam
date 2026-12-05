@@ -47,7 +47,7 @@ tr:last-child td{border-bottom:0}
 .vazio,.carregando{padding:22px;text-align:center;color:#718078}
 .lista-itens{grid-column:1/-1;margin:4px 0;padding:0 0 0 20px}
 .lista-itens li{padding:5px 0}
-.campo-largo{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(100px,1fr) auto;align-items:end;gap:12px}
+.campo-largo{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(100px,.7fr) auto;align-items:end;gap:12px}
 .campo-largo .lista-itens{grid-column:1/-1}
 .historico{display:grid;gap:14px}
 .doacao{display:flex;justify-content:space-between;gap:20px;padding:18px;background:white;border:1px solid #e1e9e4;border-radius:13px}
