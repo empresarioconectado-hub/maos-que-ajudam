@@ -57,5 +57,5 @@ async function navegar() {
 }
 
 window.addEventListener("hashchange", navegar);
-verificarApi();
-navegar();
+void verificarApi();
+void navegar();
