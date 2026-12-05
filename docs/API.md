@@ -37,7 +37,7 @@ A trilha de auditoria mantém `id_usuario = NULL` nas ações feitas pelo fluxo 
 
 ## Recursos administrativos legados
 
-As rotas `/api/auth/*`, `/api/estoque/*` e `/api/relatorios/*` permanecem protegidas por token Bearer. O provisionamento de contas continua disponível para manutenção e compatibilidade com a evolução anterior do projeto; o frontend ConectaDoa do MVP não depende dessas rotas.
+As rotas `/api/auth/*`, `/api/estoque/*` e `/api/relatorios/*` permanecem protegidas por token Bearer. Para habilitar esses recursos legados, configure `AUTH_SECRET` com pelo menos 32 bytes e provisione uma conta administrativa. Sem o segredo, o fluxo público do MVP funciona normalmente e as rotas administrativas/autenticação ficam indisponíveis (HTTP 503). O frontend ConectaDoa não depende dessas rotas.
 
 ## Formato de erros
 
