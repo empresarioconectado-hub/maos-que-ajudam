@@ -33,7 +33,9 @@ Prefira mensagens curtas, no imperativo e com escopo claro. Exemplos:
 
    ```bash
    npm test
-   vp check --fix\n   vp check\n   vp build
+   vp check --fix
+   vp check
+   vp build
    ```
 
 5. Revise o diff para remover credenciais, arquivos locais, logs e alterações não relacionadas.
