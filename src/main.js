@@ -1,6 +1,6 @@
 import "./style.css";
 import { api } from "./api.js";
-import { elemento, botao, mensagem, mostrarEstado } from "./ui.js";
+import { elemento, botao, mensagem } from "./ui.js";
 import { paginaDoadores } from "./pages/doadores.js";
 import { paginaNovaDoacao, paginaDoacoes } from "./pages/doacoes.js";
 
@@ -52,20 +52,21 @@ async function navegar() {
     if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  layout.main.replaceChildren(elemento("h1", { text: rota?.titulo || "Página não encontrada" }));
+  const titulo = elemento("h1", { text: rota?.titulo || "Página não encontrada" });
+  layout.main.replaceChildren(titulo);
   if (!rota) {
     layout.main.append(mensagem("A página solicitada não existe.", "erro"), botao("Ir para doadores", () => { location.hash = "#/doadores"; }, "botao secundario"));
     return;
   }
-  mostrarEstado(layout.main, "Carregando informações...");
+  layout.main.append(elemento("p", { className: "carregando", text: "Carregando informações..." }));
   try {
     const pagina = await rota.render();
     if (numero !== carregamento) return;
-    layout.main.replaceChildren(pagina);
+    layout.main.replaceChildren(titulo, pagina);
     layout.main.focus({ preventScroll: true });
   } catch (erro) {
     if (numero !== carregamento) return;
-    layout.main.replaceChildren(mensagem(erro.message, "erro"), botao("Tentar novamente", navegar, "botao secundario"));
+    layout.main.replaceChildren(titulo, mensagem(erro.message, "erro"), botao("Tentar novamente", navegar, "botao secundario"));
   }
 }
 
