@@ -70,6 +70,7 @@ export async function paginaNovaDoacao() {
       form.reset();
       data.input.value = dataLocal();
       quantidade.input.value = "1";
+      atualizarOpcoesItem();
       selecionados.clear();
       renderLista();
       retorno.replaceChildren(mensagem("Doação registrada com sucesso."));
