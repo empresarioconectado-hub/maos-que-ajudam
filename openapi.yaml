@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: API Mãos que Ajudam
+  title: API ConectaDoa — Mãos que Ajudam
   version: 1.0.0
   description: >
     Contrato OpenAPI reconstruído a partir da implementação atual da Atividade 2
@@ -107,6 +107,7 @@ paths:
           $ref: '#/components/responses/ErroInterno'
   /api/doadores:
     get:
+      security: []
       tags: [Doadores]
       summary: Lista doadores; aceita pesquisa e paginação opcionais
       parameters:
@@ -136,6 +137,7 @@ paths:
         '500':
           $ref: '#/components/responses/ErroInterno'
     post:
+      security: []
       tags: [Doadores]
       summary: Cadastra um doador
       requestBody:
@@ -162,6 +164,7 @@ paths:
     parameters:
       - $ref: '#/components/parameters/Id'
     get:
+      security: []
       tags: [Doadores]
       summary: Consulta um doador pelo identificador
       responses:
@@ -177,6 +180,7 @@ paths:
         '500':
           $ref: '#/components/responses/ErroInterno'
     put:
+      security: []
       tags: [Doadores]
       summary: Atualiza os dados de um doador
       requestBody:
@@ -202,6 +206,7 @@ paths:
         '500':
           $ref: '#/components/responses/ErroInterno'
     delete:
+      security: []
       tags: [Doadores]
       summary: Exclui um doador sem registros vinculados
       responses:
@@ -220,6 +225,7 @@ paths:
           $ref: '#/components/responses/ErroInterno'
   /api/itens:
     get:
+      security: []
       tags: [Itens]
       summary: Lista o catálogo de itens e suas categorias
       responses:
@@ -234,6 +240,7 @@ paths:
           $ref: '#/components/responses/ErroInterno'
   /api/doacoes/{id}/status:
     patch:
+      security: []
       tags: [Doações]
       summary: Atualiza o estado operacional de uma doação
       parameters:
@@ -367,6 +374,7 @@ paths:
               schema: { type: string }
   /api/doacoes:
     get:
+      security: []
       tags: [Doações]
       summary: Lista doações com doador e itens agrupados
       parameters:
@@ -391,6 +399,7 @@ paths:
         '500':
           $ref: '#/components/responses/ErroInterno'
     post:
+      security: []
       tags: [Doações]
       summary: Registra uma doação e seus itens em transação única
       requestBody:
