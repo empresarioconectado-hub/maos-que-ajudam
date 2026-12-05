@@ -3,6 +3,9 @@ import pool from "../server/db.js";
 import { gerarHashSenha } from "../server/auth.js";
 
 try {
+  if (typeof process.env.AUTH_SECRET !== "string" || Buffer.byteLength(process.env.AUTH_SECRET) < 32) {
+    throw new Error("Configure AUTH_SECRET com pelo menos 32 bytes antes de provisionar contas administrativas");
+  }
   const nome = process.env.ADMIN_NAME?.trim();
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const senha = process.env.ADMIN_PASSWORD;
