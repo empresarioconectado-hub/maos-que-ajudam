@@ -95,7 +95,7 @@ router.post("/", async (req, res) => {
 
     await conexao.execute(
       "INSERT INTO auditoria (entidade, id_entidade, acao, detalhes, id_usuario) VALUES ('doacao', ?, 'criada', ?, ?)",
-      [idDoacao, JSON.stringify({ id_doador, quantidade_itens: itens.length }), req.usuario.id_usuario]
+      [idDoacao, JSON.stringify({ id_doador, quantidade_itens: itens.length }), req.usuario?.id_usuario ?? null]
     );
     await conexao.commit();
     iniciou = false;
