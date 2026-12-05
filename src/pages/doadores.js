@@ -78,10 +78,16 @@ export async function paginaDoadores() {
     if (!form.reportValidity()) return;
     ocupada = true;
     salvar.disabled = true;
-    const dados = Object.fromEntries(new FormData(form));
-    dados.nome = String(dados.nome || "").trim();
-    dados.email = String(dados.email || "").trim();
-    dados.telefone = String(dados.telefone || "").trim();
+    const dadosFormulario = Object.fromEntries(new FormData(form));
+    const textoDoCampo = chave => {
+      const valor = dadosFormulario[chave];
+      return typeof valor === "string" ? valor.trim() : "";
+    };
+    const dados = {
+      nome: textoDoCampo("nome"),
+      email: textoDoCampo("email"),
+      telefone: textoDoCampo("telefone"),
+    };
     const estavaEditando = Boolean(editando);
     try {
       if (estavaEditando) await api.atualizarDoador(editando, dados);
