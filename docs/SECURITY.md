@@ -13,7 +13,7 @@ O Mãos que Ajudam é um projeto acadêmico e uma base de desenvolvimento. Não 
 - Perfis `administrador` e `operador`, com operações sensíveis restritas.
 - Consultas SQL parametrizadas, validação de entrada e limites de tamanho do corpo JSON.
 - Cabeçalhos de segurança para respostas da API, incluindo CSP restritiva para conteúdo de API, proteção contra MIME sniffing, clickjacking e política de referenciador.
-- CORS por allowlist configurável em `CORS_ORIGINS`; chamadas sem cabeçalho Origin continuam permitidas para uso same-origin e clientes HTTP.
+- CORS por allowlist configurável em `CORS_ORIGINS`; com allowlist vazia, não são emitidos cabeçalhos CORS (o proxy same-origin continua funcionando e navegadores bloqueiam a leitura cross-origin). Chamadas sem cabeçalho Origin também são permitidas para clientes HTTP.
 - HSTS opcional por `ENABLE_HSTS=1`, somente quando a aplicação estiver atrás de proxy HTTPS confiável.
 - Identificador de requisição `X-Request-Id` e tratamento centralizado de erros.
 - Auditoria de operações de negócio e transações para alterações de estoque/doações.
