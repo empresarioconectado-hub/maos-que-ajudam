@@ -13,7 +13,7 @@ O Mãos que Ajudam é um projeto acadêmico e uma base de desenvolvimento. Não 
 - Perfis `administrador` e `operador`, com operações sensíveis restritas.
 - Consultas SQL parametrizadas, validação de entrada e limites de tamanho do corpo JSON.
 - Cabeçalhos de segurança para respostas da API, incluindo CSP restritiva para conteúdo de API, proteção contra MIME sniffing, clickjacking e política de referenciador.
-- CORS por allowlist configurável em `CORS_ORIGINS`; chamadas sem cabeçalho Origin continuam permitidas para uso same-origin e clientes HTTP.
+- CORS por allowlist configurável em `CORS_ORIGINS`; com allowlist vazia, não são emitidos cabeçalhos CORS (o proxy same-origin continua funcionando e navegadores bloqueiam a leitura cross-origin). Chamadas sem cabeçalho Origin também são permitidas para clientes HTTP.
 - HSTS opcional por `ENABLE_HSTS=1`, somente quando a aplicação estiver atrás de proxy HTTPS confiável.
 - Identificador de requisição `X-Request-Id` e tratamento centralizado de erros.
 - Auditoria de operações de negócio e transações para alterações de estoque/doações.
@@ -24,16 +24,18 @@ O Mãos que Ajudam é um projeto acadêmico e uma base de desenvolvimento. Não 
 
 Cada login cria uma linha em `sessao_usuario`. O identificador da sessão é incluído no token assinado e validado contra o banco em toda requisição protegida. Revogar a sessão invalida o token imediatamente, mesmo antes das oito horas de expiração. Sessões expiradas podem ser removidas periodicamente após o prazo definido pela política de retenção.
 
-O endpoint `POST /api/auth/logout` revoga a sessão apresentada. `POST /api/auth/logout-all` encerra todas as sessões da conta. O frontend executa a revogação no logout normal e também limpa o token local se a API estiver indisponível.
+O endpoint `POST /api/auth/logout` revoga a sessão apresentada. `POST /api/auth/logout-all` encerra todas as sessões da conta. As rotas de sessão são mantidas para compatibilidade administrativa, mas não são utilizadas pelo frontend público ConectaDoa.
 
 ## Limitações ainda existentes
 
 - O limitador de login agora compartilha estado pelo banco entre instâncias da aplicação. Em ambientes de maior escala, complemente com proteção de perímetro (WAF/rate limit do proxy) e monitore a tabela de controle.
 - Não há MFA, recuperação de senha por e-mail ou fluxo self-service de redefinição.
-- O token do navegador permanece em `sessionStorage`; XSS pode acessá-lo. CSP da API não substitui CSP no servidor que entrega o frontend. A hospedagem do frontend deve enviar sua própria CSP, preferencialmente com nonce/hash e sem `unsafe-inline`.
+- O frontend atual do ConectaDoa não armazena tokens nem implementa login. As rotas acadêmicas de doadores, catálogo e doações são públicas por decisão de escopo. As rotas administrativas legadas continuam protegidas por Bearer; para habilitá-las, configure `AUTH_SECRET` com pelo menos 32 bytes. Sem esse segredo, a API pública inicia normalmente e as rotas de autenticação respondem HTTP 503.
+- Como as operações acadêmicas são públicas, qualquer cliente que alcance a API pode cadastrar, editar e excluir doadores sem vínculos, registrar doações e alterar status. CORS não impede chamadas diretas por clientes HTTP e não substitui autenticação. Restrinja a execução à rede/local de demonstração e não publique a API sem controles adicionais.
+- CSP da API não substitui CSP no servidor que entrega o frontend. A hospedagem do frontend deve enviar sua própria CSP, preferencialmente com nonce/hash e sem `unsafe-inline`.
 - Não há HTTPS configurado pelo código: certificado, redirecionamento HTTP→HTTPS, renovação TLS e HSTS dependem do domínio/proxy/hospedagem.
 - CORS precisa ser configurado com os domínios reais do frontend. Não habilite curingas para uma aplicação autenticada.
-- O CI possui um fluxo E2E inicial em Chromium para login, carregamento do painel e revogação no logout; ainda falta ampliar cobertura dos fluxos de negócio, análise DAST e pentest independente.
+- O CI possui fluxo E2E em Chromium para cadastro público de doador, registro de doação, histórico e viewport mobile; ainda falta análise DAST e pentest independente.
 - Backup e restauração possuem scripts, mas o agendamento, armazenamento externo, criptografia em repouso, alertas e testes regulares precisam ser configurados no ambiente operacional.
 - Não há monitoramento externo ou gestão centralizada de logs.
 - A adequação à LGPD depende de decisões institucionais e jurídicas sobre finalidade, base legal, minimização, transparência, retenção, descarte e atendimento aos titulares; consulte o inventário inicial em [PRIVACY.md](PRIVACY.md), que ainda exige preenchimento e aprovação institucional.
@@ -49,7 +51,7 @@ openssl rand -hex 32
 Configure no ambiente, nunca no Git:
 
 ```dotenv
-AUTH_SECRET=valor-aleatorio-com-pelo-menos-32-bytes
+AUTH_SECRET=valor-aleatorio-com-pelo-menos-32-bytes (opcional no MVP sem login)
 CORS_ORIGINS=https://app.exemplo.org
 TRUST_PROXY=1
 ENABLE_HSTS=1

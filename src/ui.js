@@ -70,3 +70,10 @@ export function selectCampo(rotulo, nome, opcoes = []) {
 export function mostrarEstado(container, texto, tipo = "carregando") {
   container.replaceChildren(elemento("p", { className: tipo, role: "status", text: texto }));
 }
+
+// Aliases semânticos usados pela especificação da Aula 3.
+export const el = elemento;
+export const mostrarMensagem = mensagem;
+export function esconderMensagem(container) { container.replaceChildren(); }
+export const estado = mostrarEstado;
+export const hoje = dataLocal;

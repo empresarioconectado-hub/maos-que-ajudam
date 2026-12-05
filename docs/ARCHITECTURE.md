@@ -25,7 +25,7 @@ Os dados recebidos da API são inseridos no DOM como texto, sem interpolação d
 
 As rotas `/api/doadores`, `/api/itens` e `/api/doacoes` são públicas para cumprir o escopo do MVP acadêmico sem autenticação. O frontend não armazena tokens nem apresenta tela de login.
 
-As rotas legadas `/api/auth`, `/api/estoque` e `/api/relatorios` continuam separadas e protegidas. As transições de doação atualizam o estoque na mesma transação, conforme as regras já existentes. Como o fluxo público não possui identidade de usuário, a auditoria registra `id_usuario = NULL`, preservando o histórico do evento e a estrutura relacional.
+As rotas legadas `/api/auth`, `/api/estoque` e `/api/relatorios` continuam separadas e protegidas; sua utilização exige `AUTH_SECRET` configurado e conta provisionada. Sem o segredo, a API inicia normalmente para atender ao MVP e desabilita a autenticação legada com HTTP 503. As transições de doação atualizam o estoque na mesma transação, conforme as regras já existentes. Como o fluxo público não possui identidade de usuário, a auditoria registra `id_usuario = NULL`, preservando o histórico do evento e a estrutura relacional.
 
 ## Banco e integridade
 

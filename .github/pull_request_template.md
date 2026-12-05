@@ -12,7 +12,9 @@ Descreva o problema ou a necessidade atendida por esta alteração.
 Descreva os comandos executados e os cenários verificados.
 
 - [ ] `npm test`
-- [ ] `npm run build`
+- [ ] `vp check --fix`
+- [ ] `vp check`
+- [ ] `vp build`
 - [ ] Testes manuais realizados quando aplicável
 
 ## Checklist
