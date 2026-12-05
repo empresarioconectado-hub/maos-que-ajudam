@@ -33,7 +33,9 @@ router.get("/resumo", async (_req, res) => {
 function campoCsv(valor) {
   let texto = String(valor ?? "");
   // Evita que planilhas interpretem conteúdo fornecido pelo usuário como fórmula.
-  if (/^[\u0000-\u0020]*[=+@-]/.test(texto)) texto = "'" + texto;
+  let indice = 0;
+  while (indice < texto.length && texto.charCodeAt(indice) <= 0x20) indice += 1;
+  if ("=+@-".includes(texto[indice] || "")) texto = "'" + texto;
   return '"' + texto.replace(/"/g, '""') + '"';
 }
 

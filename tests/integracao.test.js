@@ -6,7 +6,7 @@ import { gerarHashSenha } from "../server/auth.js";
 
 process.env.AUTH_SECRET ||= "segredo-exclusivo-para-testes-com-mais-de-32-bytes";
 
-test("API integra cadastro, recebimento, estoque, distribuição e auditoria", async t => {
+void test("API integra cadastro, recebimento, estoque, distribuição e auditoria", async t => {
   if (process.env.TEST_DATABASE !== "1") {
     t.skip("Defina TEST_DATABASE=1 e configure um banco descartável para executar a integração");
     return;
