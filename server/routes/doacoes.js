@@ -159,8 +159,12 @@ router.patch("/:id/status", async (req, res) => {
         const [estoques] = await conexao.execute(
           "SELECT quantidade_atual FROM estoque WHERE id_item = ? FOR UPDATE", [item.id_item]
         );
-        if (status === "distribuida" && estoques[0].quantidade_atual < item.quantidade) {
+        const saldoAtual = Number(estoques[0].quantidade_atual);
+        if (status === "distribuida" && saldoAtual < item.quantidade) {
           throw new HttpError(409, `Estoque insuficiente para o item ${item.id_item}`);
+        }
+        if (status === "recebida" && saldoAtual > 2147483647 - item.quantidade) {
+          throw new HttpError(409, `O recebimento excede a capacidade de estoque do item ${item.id_item}`);
         }
         const delta = status === "recebida" ? item.quantidade : -item.quantidade;
         await conexao.execute(
