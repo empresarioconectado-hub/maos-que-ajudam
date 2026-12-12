@@ -186,6 +186,31 @@ void test("API integra cadastro, recebimento, estoque, distribuição e auditori
   const paginacaoInvalida = await request("/api/doacoes?page=0");
   assert.equal(paginacaoInvalida.status, 400);
 
+  // Um recebimento que ultrapassaria o limite INT deve falhar sem alterar
+  // status, saldo ou movimentações.
+  await pool.execute("UPDATE estoque SET quantidade_atual = 2147483647 WHERE id_item = 1");
+  const [movimentacoesAntesOverflow] = await pool.execute(
+    "SELECT COUNT(*) AS total FROM movimentacao_estoque WHERE origem = 'doacao' AND id_referencia = ?",
+    [doacao.body.id_doacao],
+  );
+  const recebimentoOverflow = await request(`/api/doacoes/${doacao.body.id_doacao}/status`, {
+    method: "PATCH", body: JSON.stringify({ status: "recebida" }),
+  });
+  assert.equal(recebimentoOverflow.status, 409);
+  const [estadoAposOverflow] = await pool.execute(
+    "SELECT d.status, e.quantidade_atual FROM doacao d CROSS JOIN estoque e " +
+    "WHERE d.id_doacao = ? AND e.id_item = 1",
+    [doacao.body.id_doacao],
+  );
+  assert.equal(estadoAposOverflow[0].status, "registrada");
+  assert.equal(Number(estadoAposOverflow[0].quantidade_atual), 2147483647);
+  const [movimentacoesAposOverflow] = await pool.execute(
+    "SELECT COUNT(*) AS total FROM movimentacao_estoque WHERE origem = 'doacao' AND id_referencia = ?",
+    [doacao.body.id_doacao],
+  );
+  assert.equal(movimentacoesAposOverflow[0].total, movimentacoesAntesOverflow[0].total);
+  await pool.execute("UPDATE estoque SET quantidade_atual = ? WHERE id_item = 1", [saldoInicial]);
+
   const recebimento = await request(`/api/doacoes/${doacao.body.id_doacao}/status`, {
     method: "PATCH", body: JSON.stringify({ status: "recebida" }),
   });
