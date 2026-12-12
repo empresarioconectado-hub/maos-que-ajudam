@@ -170,9 +170,3 @@ As principais entidades do fluxo de doações são:
 
 O banco também possui estruturas complementares para estoque, movimentações, auditoria, usuários e sessões, utilizadas pelos módulos administrativos e pela evolução do sistema.
 
-## Contexto acadêmico
-
-**Projeto:** Mãos que Ajudam — ConectaDoa  
-**Atividade:** Projeto Integrador Extensionista II (PIE II)  
-**Curso:** Análise e Desenvolvimento de Sistemas  
-**Repositório:** https://github.com/empresarioconectado-hub/maos-que-ajudam
