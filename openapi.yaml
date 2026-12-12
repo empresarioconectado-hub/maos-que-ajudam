@@ -417,6 +417,8 @@ paths:
                 properties:
                   mensagem: { type: string, example: Doação registrada com sucesso }
                   id_doacao: { type: integer, example: 12 }
+                  status: { type: string, enum: [registrada], example: registrada }
+                required: [mensagem, id_doacao, status]
         '400':
           $ref: '#/components/responses/RequisicaoInvalida'
         '500':
